@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙发选购对比 - 家庭分享</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd6;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f3f4f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* 筛选栏 */
+        .filter-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .filter-bar h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--gray);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+            min-height: 30px;
+        }
+
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .filter-tag .remove {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+        }
+
+        /* 视图切换 */
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .view-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .view-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* 结果计数 */
+        .result-count {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .result-count span {
+            font-weight: 700;
+            color: #fef08a;
+        }
+
+        /* 卡片视图 */
+        .card-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 25px;
+        }
+
+        .sofa-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sofa-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+
+        .sofa-card.hidden {
+            display: none;
+        }
+
+        .card-image {
+            height: 220px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sofa-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+        }
+
+        .card-image .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .placeholder-brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .placeholder-model {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .placeholder-hint {
+            font-size: 0.8rem;
+            margin-top: 15px;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+
+        .price-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+            z-index: 2;
+        }
+
+        .showroom-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--success);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 2;
+        }
+
+        .card-header {
+            padding: 20px 20px 10px;
+        }
+
+        .brand-name {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .model-name {
+            font-size: 1.5rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 0 20px 15px;
+            flex: 1;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .param-item {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .param-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .param-label {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .feature-tag {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .feature-tag.yes {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .feature-tag.no {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .feature-tag.highlight {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .recommendation {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .rec-title {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .rec-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .card-footer {
+            padding: 15px 20px;
+            background: #f9fafb;
+        }
+
+        .buy-link {
+            display: block;
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .buy-link:hover {
+            background: var(--primary-dark);
+        }
+
+        /* 对比表格视图 */
+        .table-view {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .table-view.active {
+            display: block;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .comparison-table th:first-child {
+            text-align: left;
+            min-width: 140px;
+        }
+
+        .comparison-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+            background: #f9fafb;
+        }
+
+        .comparison-table tr:hover td {
+            background: #f3f4f6;
+        }
+
+        .comparison-table tr:hover td:first-child {
+            background: #e5e7eb;
+        }
+
+        .table-price {
+            color: var(--danger);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .table-yes {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .table-no {
+            color: var(--gray);
+        }
+
+        .table-brand {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .table-model {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .table-link {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .table-link:hover {
+            text-decoration: underline;
+        }
+
+        .table-image {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .table-image-placeholder {
+            width: 80px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            font-size: 1.5rem;
+        }
+
+        /* 参数对比条 */
+        .param-bar {
+            display: flex;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .param-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* 统计卡片 */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .highlight-value {
+            color: var(--success);
+        }
+
+        .highlight-value.low {
+            color: var(--danger);
+        }
+
+        /* 图片添加指南 */
+        .image-guide {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .image-guide:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+
+        .image-guide-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .image-guide-title .toggle-icon {
+            margin-left: auto;
+            transition: transform 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .image-guide-title .toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .image-guide-content {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+            line-height: 2;
+            color: #555;
+        }
+
+        .image-guide-content.collapsed {
+            display: none;
+        }
+
+        .image-guide-content ol {
+            padding-left: 25px;
+        }
+
+        .image-guide-content li {
+            margin-bottom: 8px;
+        }
+
+        .image-guide-content code {
+            background: #f1f5f9;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: #e11d48;
+        }
+
+        .image-guide-tip {
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 10px;
+            color: #92400e;
+            font-size: 0.95rem;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card-view {
+                grid-template-columns: 1fr;
+            }
+
+            .params-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .param-value {
+                font-size: 1rem;
+            }
+
+            .comparison-table {
+                font-size: 0.8rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 12px 8px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .view-toggle {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛋️ 沙发选购对比</h1>
+            <p>直观对比，为家人体选最合适的沙发</p>
+        </header>
+
+        <!-- 统计栏 -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">7</div>
+                <div class="stat-label">候选沙发</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value highlight-value low" id="minPrice">¥5,186</div>
+                <div class="stat-label">最低价格</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="maxPrice">¥8,467</div>
+                <div class="stat-label">最高价格</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value highlight-value" id="showroomCount">3</div>
+                <div class="stat-label">可展厅体验</div>
+            </div>
+        </div>
+
+        <!-- 图片说明 -->
+        <div class="image-guide" onclick="toggleImageGuide()">
+            <div class="image-guide-title">
+                <span>📸</span>
+                <strong>图片已自动从Excel表格中提取</strong>
+                <span class="toggle-icon" id="guideToggle">▼</span>
+            </div>
+            <div class="image-guide-content" id="imageGuideContent">
+                <p>✅ <strong>已自动提取了7张沙发图片</strong>，并与数据关联。</p>
+                <p style="margin-top: 10px;">图片保存在桌面的 <code>sofa_images/</code> 文件夹中：</p>
+                <ul style="margin-top: 8px; margin-left: 20px;">
+                    <li>sofa_1.png - 莫语 格拉朵</li>
+                    <li>sofa_2.png - 木陌 安然</li>
+                    <li>sofa_3.png - 法兰丝 安娜</li>
+                    <li>sofa_4.png - 就坐设集 丹尼尔</li>
+                    <li>sofa_5.png - 宜沃 泡芙</li>
+                    <li>sofa_6.png - 帕莎曼 云朵</li>
+                    <li>sofa_7.png - 源氏木语 歌德pro</li>
+                </ul>
+                <p class="image-guide-tip">💡 如需更换图片，只需替换 sofa_images 文件夹中的对应文件即可</p>
+            </div>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <h3>🔍 筛选条件</h3>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>价格区间</label>
+                    <select id="priceFilter">
+                        <option value="">全部价格</option>
+                        <option value="0-6000">6000元以下</option>
+                        <option value="6000-7000">6000-7000元</option>
+                        <option value="7000-99999">7000元以上</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>展厅</label>
+                    <select id="showroomFilter">
+                        <option value="">全部</option>
+                        <option value="yes">有展厅</option>
+                        <option value="no">无展厅</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>电动功能</label>
+                    <select id="electricFilter">
+                        <option value="">全部</option>
+                        <option value="yes">电动</option>
+                        <option value="no">非电动</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>可拆洗</label>
+                    <select id="washableFilter">
+                        <option value="">全部</option>
+                        <option value="full">全拆洗</option>
+                        <option value="partial">半拆洗</option>
+                        <option value="no">不可拆洗</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>坐深（最少）</label>
+                    <input type="number" id="seatDepthFilter" placeholder="如: 60" min="0">
+                </div>
+                <div class="filter-group">
+                    <label>关键词搜索</label>
+                    <input type="text" id="keywordFilter" placeholder="品牌/款式/面料...">
+                </div>
+            </div>
+            <div class="active-filters" id="activeFilters"></div>
+        </div>
+
+        <!-- 视图切换 -->
+        <div class="view-toggle">
+            <button class="view-btn active" data-view="card">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                </svg>
+                卡片视图
+            </button>
+            <button class="view-btn" data-view="table">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+                对比表格
+            </button>
+        </div>
+
+        <!-- 结果计数 -->
+        <div class="result-count">
+            显示 <span id="visibleCount">7</span> 款沙发
+        </div>
+
+        <!-- 图片说明提示 -->
+        <div style="background: rgba(255,255,255,0.9); border-radius: 12px; padding: 15px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+            <span style="font-size: 1.5rem;">✅</span>
+            <div>
+                <strong style="color: #333;">图片已自动提取并关联</strong>
+                <p style="color: #666; font-size: 0.9rem; margin-top: 3px;">所有7款沙发的图片已从Excel表格中提取并保存到 sofa_images 文件夹</p>
+            </div>
+        </div>
+
+        <!-- 卡片视图 -->
+        <div class="card-view" id="cardView">
+            <!-- 沙发卡片将通过JS动态生成 -->
+        </div>
+
+        <!-- 表格视图 -->
+        <div class="table-view" id="tableView">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>对比项</th>
+                        <th>图片</th>
+                        <th>价格</th>
+                        <th>展厅</th>
+                        <th>面料</th>
+                        <th>填充物</th>
+                        <th>坐深</th>
+                        <th>坐高</th>
+                        <th>腰背高</th>
+                        <th>电动</th>
+                        <th>拆洗</th>
+                        <th>质保</th>
+                        <th>链接</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- 表格行将通过JS动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 沙发数据
+        const sofaData = [
+            {
+                id: 1,
+                brand: '莫语',
+                model: '格拉朵',
+                price: 6904,
+                priceDisplay: '2.5m-6904元',
+                fabric: '95%Poly，5%Arcy，克重730g/平米',
+                filling: '羽毛绒',
+                material: 'A级松木',
+                structure: '弹簧+橡筋',
+                seatDepth: 85,
+                seatHeight: null,
+                backHeight: null,
+                electric: false,
+                washable: 'partial',
+                delivery: true,
+                showroom: false,
+                link: 'https://e.tb.cn/h.ipZI0qe4EwLO3v0?tk=228T56SNdv8',
+                recommendation: '木陌品牌销冠',
+                image: './sofa_images/sofa_1.png'
+            },
+            {
+                id: 2,
+                brand: '木陌',
+                model: '安然',
+                price: 8467,
+                priceDisplay: '2.5m-8467.2元',
+                fabric: '接触面真皮-头层牛皮',
+                filling: '羽绒+海绵',
+                material: '?',
+                structure: '?',
+                seatDepth: 60,
+                seatHeight: 45,
+                backHeight: null,
+                electric: true,
+                washable: 'no',
+                delivery: true,
+                showroom: true,
+                showroomAddress: '滨江区浦沿街道至善路5号木陌家具',
+                link: 'https://e.tb.cn/h.ippc1S8vXFcShhz?tk=LILP567Ypqe',
+                recommendation: '8年质保，5年免费维修2次，框架&海绵终身质保，365天试用',
+                image: './sofa_images/sofa_2.png'
+            },
+            {
+                id: 3,
+                brand: '法兰丝',
+                model: '安娜',
+                price: 6421,
+                priceDisplay: '2.6m-6421元',
+                fabric: '水洗磨砂绒布',
+                filling: '45d高回弹海绵3cm+41d高回弹海绵10cm',
+                material: '俄罗斯落叶松+多层实木板',
+                structure: '锰钢蛇形 3.8mm+7cm宽绷带',
+                seatDepth: 58,
+                seatHeight: 39,
+                backHeight: 33,
+                electric: false,
+                washable: 'full',
+                delivery: true,
+                showroom: false,
+                link: 'https://e.tb.cn/h.iq9FW9iDqIVhz1P?tk=qXUb56iX0gg',
+                recommendation: '天猫拆洗沙发热卖榜top1',
+                image: './sofa_images/sofa_3.png'
+            },
+            {
+                id: 4,
+                brand: '就坐设集',
+                model: '丹尼尔',
+                price: 7083,
+                priceDisplay: '2.54m-7083元',
+                fabric: '羊驼绒',
+                filling: '38d海绵+40d海绵+华隽羽绒',
+                material: '加拿大落叶松+实木多层板',
+                structure: null,
+                seatDepth: 56,
+                seatHeight: 42,
+                backHeight: 39,
+                electric: false,
+                washable: 'no',
+                delivery: true,
+                showroom: false,
+                link: 'https://e.tb.cn/h.iKhraY4Oz1fgwIt?tk=xClX56iomwz',
+                recommendation: '扶手座椅可旋转调节，能多一个贵妃椅',
+                image: './sofa_images/sofa_4.png'
+            },
+            {
+                id: 5,
+                brand: '宜沃',
+                model: '泡芙',
+                price: 5186,
+                priceDisplay: '2.6m-5186元',
+                fabric: '雪尼尔，克重620g/平米，厚度2.6mm',
+                filling: '靠包：80%鹅绒+20%绒丝绵；坐垫：乳胶+海绵',
+                material: '俄罗斯落叶松木',
+                structure: '高锰钢蛇形弹簧+弹簧+10cm编织绷带',
+                seatDepth: 82,
+                seatHeight: 42,
+                backHeight: 50,
+                electric: false,
+                washable: 'yes',
+                delivery: true,
+                showroom: false,
+                link: 'https://e.tb.cn/h.iqkB4sogEquzuoR?tk=LVI256R4mXz',
+                recommendation: '有专业检测机构证书；防水防污；宜沃品牌销冠；10年质保，送运费险',
+                image: './sofa_images/sofa_5.png',
+                note: '坐深60-82cm可调节'
+            },
+            {
+                id: 6,
+                brand: '帕莎曼',
+                model: '云朵',
+                price: 5665,
+                priceDisplay: '2.85m-5665元',
+                fabric: '雪尼尔',
+                filling: '硅胶面+海绵',
+                material: '落叶松',
+                structure: '锰钢蛇形弹簧',
+                seatDepth: 58,
+                seatHeight: 42,
+                backHeight: 56,
+                electric: true,
+                washable: 'yes',
+                delivery: true,
+                showroom: true,
+                link: 'https://e.tb.cn/h.ipJoECNz81Vyc4q?tk=mmza568Ogaa',
+                recommendation: '终身铁架质保，5年电机质保，0甲醛，帕莎曼品牌销冠',
+                image: './sofa_images/sofa_6.png'
+            },
+            {
+                id: 7,
+                brand: '源氏木语',
+                model: '歌德pro',
+                price: 6688,
+                priceDisplay: '2.68m-6688元',
+                fabric: '雪尼尔',
+                filling: '白鹅羽毛+公仔棉+海绵',
+                material: '松木',
+                structure: '?',
+                seatDepth: 58,
+                seatHeight: 43,
+                backHeight: 55,
+                electric: false,
+                washable: 'yes',
+                delivery: true,
+                showroom: true,
+                link: 'https://e.tb.cn/h.ipJCsCuLN37qVOO?tk=FJwD568FjRA',
+                recommendation: '源氏木语销冠沙发',
+                image: './sofa_images/sofa_7.png'
+            }
+        ];
+
+        // 获取坐深显示值
+        function getSeatDepthDisplay(sofa) {
+            if (sofa.id === 5) return '60-82可调';
+            return sofa.seatDepth || '-';
+        }
+
+        // 获取可拆洗显示
+        function getWashableDisplay(sofa) {
+            const map = {
+                'full': '全拆洗',
+                'partial': '半拆洗',
+                'yes': '可拆洗',
+                'no': '不可拆'
+            };
+            return map[sofa.washable] || '不可拆';
+        }
+
+        // 获取可拆洗样式类
+        function getWashableClass(sofa) {
+            if (sofa.washable === 'full' || sofa.washable === 'yes') return 'yes';
+            if (sofa.washable === 'partial') return 'highlight';
+            return 'no';
+        }
+
+        // 获取质保信息
+        function getWarranty(sofa) {
+            const warranties = {
+                2: '8年质保',
+                5: '10年质保',
+                6: '终身铁架',
+                7: '标准质保'
+            };
+            return warranties[sofa.id] || '标准质保';
+        }
+
+        // 生成卡片HTML
+        function createCard(sofa) {
+            const hasShowroom = sofa.showroom ?
+                `<div class="showroom-tag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    有展厅
+                </div>` : '';
+
+            const seatDepthDisplay = getSeatDepthDisplay(sofa);
+            const bleachDisplay = getWashableDisplay(sofa);
+            const bleachClass = getWashableClass(sofa);
+            const warranty = getWarranty(sofa);
+
+            const electricTag = sofa.electric ?
+                `<span class="feature-tag yes">⚡ 电动</span>` :
+                `<span class="feature-tag no">非电动</span>`;
+
+            const showroomTag = sofa.showroom ?
+                `<span class="feature-tag yes">有展厅</span>` :
+                `<span class="feature-tag no">无展厅</span>`;
+
+            const bleachTag = sofa.washable === 'full' ?
+                `<span class="feature-tag yes">全拆洗</span>` :
+                sofa.washable === 'partial' ?
+                `<span class="feature-tag highlight">半拆洗</span>` :
+                `<span class="feature-tag no">不可拆</span>`;
+
+            // 提取面料的关键信息
+            const fabricShort = sofa.fabric.split('，')[0].split('；')[0].substring(0, 15);
+
+            const imgHtml = sofa.image ?
+                `<img src="${sofa.image}" alt="${sofa.brand} ${sofa.model}" class="sofa-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` :
+                '';
+
+            return `
+                <div class="sofa-card" data-id="${sofa.id}">
+                    <div class="card-image">
+                        ${hasShowroom}
+                        <div class="price-tag">¥${sofa.price.toLocaleString()}</div>
+                        ${imgHtml}
+                        <div class="placeholder" style="display: ${sofa.image ? 'none' : 'flex'};">
+                            <div class="placeholder-icon">🛋️</div>
+                            <div class="placeholder-brand">${sofa.brand}</div>
+                            <div class="placeholder-model">${sofa.model}</div>
+                            <div class="placeholder-hint">点击图片区域添加照片</div>
+                        </div>
+                    </div>
+                    <div class="card-header">
+                        <span class="brand-name">${sofa.brand}</span>
+                        <h3 class="model-name">${sofa.model}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="params-grid">
+                            <div class="param-item">
+                                <div class="param-value">${seatDepthDisplay}</div>
+                                <div class="param-label">坐深(cm)</div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-value">${sofa.seatHeight || '?'}</div>
+                                <div class="param-label">坐高(cm)</div>
+                            </div>
+                            <div class="param-item">
+                                <div class="param-value">${sofa.backHeight || '?'}</div>
+                                <div class="param-label">腰背高(cm)</div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 10px; font-size: 0.9rem; color: #666;">
+                            <strong>面料:</strong> ${fabricShort}${sofa.fabric.length > 15 ? '...' : ''}
+                        </div>
+                        <div class="feature-list">
+                            ${electricTag}
+                            ${showroomTag}
+                            ${bleachTag}
+                        </div>
+                    </div>
+                    <div class="recommendation">
+                        <div class="rec-title">推荐理由</div>
+                        <div class="rec-text">${sofa.recommendation}</div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="${sofa.link}" class="buy-link" target="_blank">🔗 查看详情</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 生成表格行
+        function createTableRows() {
+            let rows = '';
+
+            const fields = [
+                { label: '价格', key: 'price', format: (v, s) => `<span class="table-price">¥${v.toLocaleString()}</span>` },
+                { label: '展厅', key: 'showroom', format: (v) => v ? '<span class="table-yes">✓ 有</span>' : '无' },
+                { label: '面料', key: 'fabric', format: (v) => v.split('，')[0].split('；')[0].substring(0, 20) },
+                { label: '填充物', key: 'filling', format: (v) => v.split('+')[0].substring(0, 15) + (v.length > 15 ? '...' : '') },
+                { label: '坐深', key: 'seatDepth', format: (v, s) => getSeatDepthDisplay(s) },
+                { label: '坐高', key: 'seatHeight', format: (v) => v || '-' },
+                { label: '腰背高', key: 'backHeight', format: (v) => v || '-' },
+                { label: '电动', key: 'electric', format: (v) => v ? '<span class="table-yes">✓</span>' : '-' },
+                { label: '拆洗', key: 'washable', format: (v) => getWashableDisplay({washable: v}) },
+                { label: '质保', key: 'recommendation', format: (v, s) => getWarranty(s) },
+                { label: '链接', key: 'link', format: (v) => `<a href="${v}" target="_blank" class="table-link">查看 →</a>` }
+            ];
+
+            fields.forEach(field => {
+                rows += `<tr>`;
+                rows += `<td>${field.label}</td>`;
+                sofaData.forEach(sofa => {
+                    const value = field.key === 'price' ? sofa[field.key] : sofa[field.key];
+                    rows += `<td>${field.format(value, sofa)}</td>`;
+                });
+                rows += `</tr>`;
+            });
+
+            // 图片行
+            let imageRow = '<tr><td>图片</td>';
+            sofaData.forEach(sofa => {
+                imageRow += `<td>
+                    <img src="${sofa.image}" alt="${sofa.brand} ${sofa.model}" class="table-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <div class="table-image-placeholder" style="display:none;">🛋️</div>
+                </td>`;
+            });
+            imageRow += '</tr>';
+
+            // 品牌/款式行
+            let brandRow = '<tr><td>品牌/款式</td>';
+            sofaData.forEach(sofa => {
+                brandRow += `<td>
+                    <span class="table-model">${sofa.model}</span>
+                    <span class="table-brand">${sofa.brand}</span>
+                </td>`;
+            });
+            brandRow += '</tr>';
+
+            return imageRow + brandRow + rows;
+        }
+
+        // 筛选函数
+        function filterSofas() {
+            const priceFilter = document.getElementById('priceFilter').value;
+            const showroomFilter = document.getElementById('showroomFilter').value;
+            const electricFilter = document.getElementById('electricFilter').value;
+            const washableFilter = document.getElementById('washableFilter').value;
+            const seatDepthFilter = document.getElementById('seatDepthFilter').value;
+            const keywordFilter = document.getElementById('keywordFilter').value.toLowerCase();
+
+            let visibleCount = 0;
+
+            sofaData.forEach(sofa => {
+                const card = document.querySelector(`.sofa-card[data-id="${sofa.id}"]`);
+                let visible = true;
+
+                // 价格筛选
+                if (priceFilter) {
+                    const [min, max] = priceFilter.split('-').map(Number);
+                    if (sofa.price < min || sofa.price > max) visible = false;
+                }
+
+                // 展厅筛选
+                if (showroomFilter) {
+                    if (showroomFilter === 'yes' && !sofa.showroom) visible = false;
+                    if (showroomFilter === 'no' && sofa.showroom) visible = false;
+                }
+
+                // 电动筛选
+                if (electricFilter) {
+                    if (electricFilter === 'yes' && !sofa.electric) visible = false;
+                    if (electricFilter === 'no' && sofa.electric) visible = false;
+                }
+
+                // 可拆洗筛选
+                if (washableFilter) {
+                    if (washableFilter === 'full' && sofa.washable !== 'full') visible = false;
+                    if (washableFilter === 'partial' && sofa.washable !== 'partial') visible = false;
+                    if (washableFilter === 'no' && (sofa.washable === 'full' || sofa.washable === 'partial' || sofa.washable === 'yes')) visible = false;
+                }
+
+                // 坐深筛选
+                if (seatDepthFilter) {
+                    const minDepth = parseInt(seatDepthFilter);
+                    const actualDepth = sofa.id === 5 ? 60 : (sofa.seatDepth || 0);
+                    if (actualDepth < minDepth) visible = false;
+                }
+
+                // 关键词搜索
+                if (keywordFilter) {
+                    const searchableText = `${sofa.brand} ${sofa.model} ${sofa.fabric} ${sofa.filling} ${sofa.material} ${sofa.recommendation}`.toLowerCase();
+                    if (!searchableText.includes(keywordFilter)) visible = false;
+                }
+
+                if (visible) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // 更新表格中列的显示/隐藏
+            updateTableColumns();
+
+            document.getElementById('visibleCount').textContent = visibleCount;
+            updateActiveFilters();
+        }
+
+        // 更新表格列显示
+        function updateTableColumns() {
+            const table = document.querySelector('.comparison-table');
+            const hiddenCards = document.querySelectorAll('.sofa-card.hidden');
+            const hiddenIds = Array.from(hiddenCards).map(card => parseInt(card.dataset.id));
+
+            // 表格中的列索引偏移1（第一列是标签）
+            const dataIndices = [0, 1, 2, 3, 4, 5, 6]; // 对应7款沙发
+
+            dataIndices.forEach((dataIndex, colIndex) => {
+                const sofaId = sofaData[dataIndex].id;
+                const cells = table.querySelectorAll(`td:nth-child(${colIndex + 2}), th:nth-child(${colIndex + 2})`);
+
+                if (hiddenIds.includes(sofaId)) {
+                    cells.forEach(cell => cell.style.display = 'none');
+                } else {
+                    cells.forEach(cell => cell.style.display = '');
+                }
+            });
+        }
+
+        // 更新激活的筛选标签
+        function updateActiveFilters() {
+            const filters = [];
+
+            const priceFilter = document.getElementById('priceFilter');
+            if (priceFilter.value) {
+                const text = priceFilter.options[priceFilter.selectedIndex].text;
+                filters.push({ type: 'price', text });
+            }
+
+            const showroomFilter = document.getElementById('showroomFilter');
+            if (showroomFilter.value) {
+                const text = showroomFilter.options[showroomFilter.selectedIndex].text;
+                filters.push({ type: 'showroom', text });
+            }
+
+            const electricFilter = document.getElementById('electricFilter');
+            if (electricFilter.value) {
+                const text = electricFilter.options[electricFilter.selectedIndex].text;
+                filters.push({ type: 'electric', text });
+            }
+
+            const washableFilter = document.getElementById('washableFilter');
+            if (washableFilter.value) {
+                const text = washableFilter.options[washableFilter.selectedIndex].text;
+                filters.push({ type: 'washable', text });
+            }
+
+            const seatDepthFilter = document.getElementById('seatDepthFilter').value;
+            if (seatDepthFilter) {
+                filters.push({ type: 'seatDepth', text: `坐深≥${seatDepthFilter}cm` });
+            }
+
+            const keywordFilter = document.getElementById('keywordFilter').value;
+            if (keywordFilter) {
+                filters.push({ type: 'keyword', text: `搜索: ${keywordFilter}` });
+            }
+
+            const container = document.getElementById('activeFilters');
+            if (filters.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = filters.map(f => `
+                <span class="filter-tag">
+                    ${f.text}
+                    <span class="remove" onclick="clearFilter('${f.type}')">×</span>
+                </span>
+            `).join('');
+        }
+
+        // 清除单个筛选
+        function clearFilter(type) {
+            switch(type) {
+                case 'price':
+                    document.getElementById('priceFilter').value = '';
+                    break;
+                case 'showroom':
+                    document.getElementById('showroomFilter').value = '';
+                    break;
+                case 'electric':
+                    document.getElementById('electricFilter').value = '';
+                    break;
+                case 'washable':
+                    document.getElementById('washableFilter').value = '';
+                    break;
+                case 'seatDepth':
+                    document.getElementById('seatDepthFilter').value = '';
+                    break;
+                case 'keyword':
+                    document.getElementById('keywordFilter').value = '';
+                    break;
+            }
+            filterSofas();
+        }
+
+        // 切换图片指南显示
+        function toggleImageGuide() {
+            const content = document.getElementById('imageGuideContent');
+            const icon = document.getElementById('guideToggle');
+            content.classList.toggle('collapsed');
+            icon.classList.toggle('collapsed');
+        }
+
+        // 初始化
+        function init() {
+            // 渲染卡片
+            const cardView = document.getElementById('cardView');
+            cardView.innerHTML = sofaData.map(createCard).join('');
+
+            // 渲染表格
+            document.getElementById('tableBody').innerHTML = createTableRows();
+
+            // 绑定筛选事件
+            ['priceFilter', 'showroomFilter', 'electricFilter', 'washableFilter', 'seatDepthFilter', 'keywordFilter']
+                .forEach(id => {
+                    document.getElementById(id).addEventListener('change', filterSofas);
+                    if (id === 'keywordFilter' || id === 'seatDepthFilter') {
+                        document.getElementById(id).addEventListener('input', filterSofas);
+                    }
+                });
+
+            // 视图切换
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const view = btn.dataset.view;
+                    if (view === 'card') {
+                        document.getElementById('cardView').style.display = 'grid';
+                        document.getElementById('tableView').classList.remove('active');
+                    } else {
+                        document.getElementById('cardView').style.display = 'none';
+                        document.getElementById('tableView').classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+</html>
